@@ -530,3 +530,14 @@ test_that("seqInclEnds gives expected result", {
   
   
 })
+
+test_that("exchangeHoursOnly preserves empty trading data", {
+  times <- as.POSIXct(c("2025-01-06 08:00:00", "2025-01-06 10:00:00"), tz = "UTC")
+  ticks <- data.table::data.table(DT = times, PRICE = c(100, 101))
+  expect_equal(exchangeHoursOnly(ticks[0L]), ticks[0L])
+  expect_equal(exchangeHoursOnly(ticks)$PRICE, 101)
+
+  prices <- xts::xts(matrix(c(100, 101), ncol = 1L, dimnames = list(NULL, "PRICE")), times)
+  expect_identical(exchangeHoursOnly(prices[0L]), prices[0L])
+  expect_equal(as.numeric(exchangeHoursOnly(prices)), 101)
+})
