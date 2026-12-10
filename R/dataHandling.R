@@ -793,18 +793,20 @@ exchangeHoursOnly <- function(data, marketOpen = "09:30:00", marketClose = "16:0
   .N <- N <- DATE <- DT <- NULL # needed for data table (otherwise notes pop up in check())
   data <- checkColumnNames(data)
   
-  inputWasXts <- FALSE
-  if (!is.data.table(data)) {
-    if (is.xts(data)) {
-      data <- setnames(as.data.table(data), old = "index", new = "DT")
-      inputWasXts <- TRUE
-    } else {
+  inputWasXts <- is.xts(data)
+  if (!inputWasXts) {
+    if (!is.data.table(data)) {
       stop("Input has to be data.table or xts.")
     }
-  } else {
     if (!("DT" %in% colnames(data))) {
       stop("Data.table neeeds DT column.")
     }
+  }
+  if (NROW(data) == 0L) {
+    return(data)
+  }
+  if (inputWasXts) {
+    data <- setnames(as.data.table(data), old = "index", new = "DT")
   }
   
   timeZone <- format(data$DT[1], format = "%Z")
